@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tutor - Lecturer Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 24px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            margin-top: 20px;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .sidebar .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .sidebar .profile-card h6 {
+            margin-bottom: 0.35rem;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .sidebar .profile-card p {
+            margin-bottom: 0;
+            opacity: 0.86;
+            font-size: 0.95rem;
+        }
+        
+        .sidebar .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.9rem;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+        
+        .sidebar h5 {
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            color: #4b4b5c;
+            text-decoration: none;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+            font-weight: 600;
+        }
+        
+        .sidebar a span.icon {
+            margin-right: 0.75rem;
+        }
+        
+        .sidebar a:hover {
+            background-color: #f5f7ff;
+            color: #4a4a72;
+            border-color: #e1e5ff;
+            transform: translateX(2px);
+        }
+        
+        .sidebar a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.22);
+        }
+        
+        .sidebar .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #7a7a9a;
+            margin: 1.5rem 0 0.8rem;
+        }
+        
+        .sidebar .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            background: rgba(102, 126, 234, 0.12);
+            color: #3f4ec6;
+            font-weight: 700;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">E-Tutor</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    
+                    <li class="nav-item dropdown me-2">
+                        <a class="nav-link dropdown-toggle" href="#" id="profileDropdownLec" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=667eea&color=fff&rounded=true" alt="avatar" width="36" height="36" class="rounded-circle">
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdownLec">
+                            <li><h6 class="dropdown-header">{{ user.username }}</h6></li>
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="#">Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3">
+                <div class="sidebar">
+                    <div class="profile-card">
+                        <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=fff&color=667eea&rounded=true&size=80" alt="avatar" class="rounded-circle mb-3">
+                        <h6>{{ user.get_full_name|default:user.username }}</h6>
+                        <p>Tutor dashboard</p>
+                        <div class="profile-badge">🎓 Tutor</div>
+                    </div>
+
+                    <div class="section-title">Navigation</div>
+                    <a href="{% url 'lecturer_dashboard' %}" class="active">
+                        <span><span class="icon">🏠</span>Dashboard</span>
+                        <span class="status-pill">Home</span>
+                    </a>
+                    <a href="{% url 'lecturer_dashboard' %}#my-courses">
+                        <span><span class="icon">📚</span>My Courses</span>
+                        <span>Manage</span>
+                    </a>
+                    <a href="{% url 'create_course' %}">
+                        <span><span class="icon">➕</span>Create Course</span>
+                        <span>New</span>
+                    </a>
+
+                    <div class="section-title">Quick actions</div>
+                    <a href="#">
+                        <span><span class="icon">📝</span>Assignments</span>
+                        <span>Tasks</span>
+                    </a>
+                    <a href="#">
+                        <span><span class="icon">👥</span>Students</span>
+                        <span>Roster</span>
+                    </a>
+                    <a href="#">
+                        <span><span class="icon">📊</span>Reports</span>
+                        <span>Insights</span>
+                    </a>
+                    <a href="#">
+                        <span><span class="icon">⚙️</span>Settings</span>
+                        <span>Preferences</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="card text-center p-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Courses Created</h5>
+                                <p class="display-6 m-0">{{ course_count }}</p>
+                                <p class="text-muted small">Courses you've published</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center p-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Active Students</h5>
+                                <p class="display-6 m-0">{{ total_students }}</p>
+                                <p class="text-muted small">Unique students enrolled</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center p-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Assignments</h5>
+                                <p class="display-6 m-0">0</p>
+                                <p class="text-muted small">Tasks awaiting review</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3" id="my-courses">
+                    <div class="card-header">
+                        <h5 class="mb-0">My Courses</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if my_courses.exists %}
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Level</th>
+                                            <th>Lessons</th>
+                                            <th>Enrolled Students</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for course in my_courses %}
+                                        <tr>
+                                            <td>{{ course.title }}</td>
+                                            <td>{{ course.level }}</td>
+                                            <td>{{ course.lessons }}</td>
+                                            <td>{{ course.student_count }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No courses created yet. Click "Create Course" to get started!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Student Insights</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if total_enrollments > 0 %}
+                            <p class="text-muted">You have <strong>{{ total_enrollments }}</strong> enrollments across your courses.</p>
+                            <p class="text-muted">A total of <strong>{{ total_students }}</strong> unique student{{ total_students|pluralize }} are enrolled.</p>
+                        {% else %}
+                            <p class="text-muted">No students enrolled in your courses yet.</p>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

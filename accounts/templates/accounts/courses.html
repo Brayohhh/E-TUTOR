@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tutor - Courses</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: 700; font-size: 24px; }
+        .course-card { border: none; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); transition: transform .2s ease; }
+        .course-card:hover { transform: translateY(-6px); }
+        .course-badge { font-size: 0.8rem; letter-spacing: .35px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">E-Tutor</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'student_dashboard' %}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white active" aria-current="page" href="{% url 'courses' %}">Courses</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'enrolled_courses' %}">Enrolled</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'logout' %}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3">Courses</h1>
+            <p class="text-muted">Browse available courses and enroll with one click.</p>
+        </div>
+        <a href="{% url 'enrolled_courses' %}" class="btn btn-outline-primary">View Enrolled</a>
+    </div>
+    <div class="row g-4">
+        {% for course in courses %}
+        <div class="col-md-6">
+            <div class="card course-card overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title">{{ course.title }}</h5>
+                            <p class="text-muted mb-1">{{ course.level }}</p>
+                        </div>
+                        <span class="badge bg-primary course-badge">{{ course.lessons }} lessons</span>
+                    </div>
+                    <p class="text-muted">Instructor: <strong>{% if course.instructor %}{{ course.instructor.get_full_name|default:course.instructor.username }}{% else %}TBA{% endif %}</strong></p>
+                    {% if course.instructor and course.instructor.email %}
+                        <p class="mb-2"><a href="mailto:{{ course.instructor.email }}?subject=Question%20about%20{{ course.title|urlencode }}" class="btn btn-sm btn-outline-secondary">Contact Instructor</a></p>
+                    {% endif %}
+                    <p>{{ course.description|default:'No course description available yet.' }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        {% if course.pk in enrolled_ids %}
+                        <button class="btn btn-sm btn-secondary" disabled>Enrolled</button>
+                        {% elif allow_enroll %}
+                        <form method="post" action="{% url 'enroll_course' course.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary">Enroll</button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-sm btn-secondary" disabled>Enroll unavailable</button>
+                        {% endif %}
+                        <span class="text-muted">Status: {% if course.pk in enrolled_ids %}Active{% elif allow_enroll %}Open{% else %}Not available{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
